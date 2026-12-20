@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const questions: { q: string; a: React.ReactNode }[] = [
     {
         q: "How do I buy a painting?",
-        a: "Tap Purchase on the painting you want. We'll agree on payment and delivery over WhatsApp, and the painting is yours once it's paid for.",
+        a: "Add the painting to your bag and check out with your name, phone number and delivery area. That sets the painting aside for you. Nothing is charged online: I'll message you on WhatsApp to arrange payment and delivery, and the painting is yours once it's paid for.",
     },
     {
         q: "Are the paintings originals?",
@@ -30,7 +30,7 @@ const questions: { q: string; a: React.ReactNode }[] = [
     },
     {
         q: "What does Reserved mean?",
-        a: "Someone is in the middle of buying that painting. If the sale doesn't go through it becomes available again.",
+        a: "Someone has ordered that painting and we're arranging payment. If the sale doesn't go through it becomes available again.",
     },
 ];
 

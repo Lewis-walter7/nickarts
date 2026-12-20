@@ -67,7 +67,7 @@ export default async function ArtworkPage({ params }: Props) {
                     </div>
 
                     <div className="pt-2 md:pt-4">
-                        <ArtworkPurchase work={work} />
+                        <ArtworkPurchase id={work.id} title={work.title} status={work.status} hasPrice={work.price !== null && work.price > 0} />
                     </div>
                 </div>
             </div>

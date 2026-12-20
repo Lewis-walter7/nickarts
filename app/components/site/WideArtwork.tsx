@@ -36,7 +36,7 @@ export default function WideArtwork({ work, priority = false }: { work: Work; pr
                     </h2>
                     {meta && <p className="text-meta text-muted">{meta}</p>}
                 </div>
-                <ArtworkAction work={work} className="shrink-0 md:w-[calc((100%-3rem)/3)]" />
+                <ArtworkAction id={work.id} status={work.status} hasPrice={Boolean(work.price)} className="shrink-0 md:w-[calc((100%-3rem)/3)]" />
             </div>
         </article>
     );

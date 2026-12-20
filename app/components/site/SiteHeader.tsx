@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 import Container from "./Container";
 import MobileMenu from "./MobileMenu";
 import { bagAriaLabel, bagLabel, bagLink, navLinks } from "./navLinks";
-import { useBagCount } from "./useBagCount";
+import { useBag } from "./bag";
 import { site } from "@/lib/site";
 
 // Header from design/SPEC.md. Desktop: signature + Works · About · Bag.
 // Below 768px: signature + Menu · Bag, with Menu opening the full-screen menu.
 export default function SiteHeader() {
     const pathname = usePathname();
-    const bagCount = useBagCount();
+    const { count: bagCount } = useBag();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
 

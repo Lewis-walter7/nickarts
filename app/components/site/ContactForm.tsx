@@ -1,22 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import Button from "./Button";
 import Field from "./Field";
-
-type Status = { kind: "sent" } | { kind: "error"; message: string } | null;
 
 const FALLBACK_ERROR = "That didn't send. Please try again, or message me on WhatsApp.";
 
 export default function ContactForm() {
     const [sending, setSending] = useState(false);
-    const [status, setStatus] = useState<Status>(null);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = event.currentTarget;
         setSending(true);
-        setStatus(null);
 
         try {
             const res = await fetch("/api/contact", {
@@ -27,12 +24,12 @@ export default function ContactForm() {
             const data = await res.json().catch(() => ({}));
             if (res.ok) {
                 form.reset();
-                setStatus({ kind: "sent" });
+                toast("Thanks, your message is on its way. I'll reply by email.");
             } else {
-                setStatus({ kind: "error", message: data.error ?? FALLBACK_ERROR });
+                toast.error(data.error ?? FALLBACK_ERROR);
             }
         } catch {
-            setStatus({ kind: "error", message: FALLBACK_ERROR });
+            toast.error(FALLBACK_ERROR);
         } finally {
             setSending(false);
         }
@@ -52,14 +49,10 @@ export default function ContactForm() {
                 </label>
             </div>
 
-            <div className="mt-2 flex flex-col gap-4 md:flex-row md:items-center">
-                <Button type="submit" variant="solid" large fullWidth disabled={sending} className="shrink-0 whitespace-nowrap md:w-auto md:py-2.5">
+            <div className="mt-2">
+                <Button type="submit" variant="solid" large fullWidth disabled={sending} className="md:w-auto md:py-2.5">
                     {sending ? "Sending…" : "Send message"}
                 </Button>
-                <p role="status" aria-live="polite" className="text-note text-muted">
-                    {status?.kind === "sent" && "Thanks, your message is on its way. I'll reply by email."}
-                    {status?.kind === "error" && <span className="text-ink">{status.message}</span>}
-                </p>
             </div>
         </form>
     );

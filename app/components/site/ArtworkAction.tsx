@@ -1,19 +1,52 @@
-import Button from "./Button";
-import type { Work } from "@/lib/works";
+"use client";
 
-// "I want this" while a piece is available; a quiet label once it is reserved or sold.
-// Until the bag exists (plan Phase 5) the button opens the artwork page.
-export default function ArtworkAction({ work, className }: { work: Work; className?: string }) {
-    if (work.status !== "available") {
+import Button from "./Button";
+import { useBag } from "./bag";
+import type { WorkStatus } from "@/models/GalleryWork";
+
+// Works page action. Available: "I want this" adds the piece to the bag, then the
+// button becomes "In your bag", which opens checkout. A piece without a price can't
+// be bought online, so its button opens the artwork page (WhatsApp enquiry there).
+// Reserved or sold: a quiet label.
+export default function ArtworkAction({
+    id,
+    status,
+    hasPrice,
+    className,
+}: {
+    id: string;
+    status: WorkStatus;
+    hasPrice: boolean;
+    className?: string;
+}) {
+    const { has, add } = useBag();
+
+    if (status !== "available") {
         return (
             <span className={`py-2.5 text-meta text-muted ${className ?? ""}`}>
-                {work.status === "sold" ? "Sold" : "Reserved"}
+                {status === "sold" ? "Sold" : "Reserved"}
             </span>
         );
     }
 
+    if (!hasPrice) {
+        return (
+            <Button href={`/gallery/${id}`} className={className}>
+                I want this
+            </Button>
+        );
+    }
+
+    if (has(id)) {
+        return (
+            <Button href="/checkout" className={`border-ink ${className ?? ""}`}>
+                In your bag
+            </Button>
+        );
+    }
+
     return (
-        <Button href={`/gallery/${work.id}`} className={className}>
+        <Button onClick={() => add(id)} className={className}>
             I want this
         </Button>
     );

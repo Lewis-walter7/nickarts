@@ -37,7 +37,7 @@ export default function ArtworkCard({ work, priority = false }: { work: Work; pr
                     </h2>
                     {meta && <p className="text-meta text-muted">{meta}</p>}
                 </div>
-                <ArtworkAction work={work} className="shrink-0 md:w-full" />
+                <ArtworkAction id={work.id} status={work.status} hasPrice={Boolean(work.price)} className="shrink-0 md:w-full" />
             </div>
         </article>
     );

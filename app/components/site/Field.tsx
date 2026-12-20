@@ -11,7 +11,7 @@ type TextareaProps = { label: string; multiline: true } & ComponentProps<"textar
 const box =
     "peer block w-full rounded-ui border border-hairline bg-surface px-4 text-story leading-5 text-ink " +
     "transition-colors duration-150 md:bg-canvas " +
-    "focus:border-ink focus:outline-none aria-[invalid=true]:border-ink";
+    "focus:border-ink focus:outline-none aria-[invalid=true]:border-danger focus:aria-[invalid=true]:border-danger";
 
 const labelClass =
     "pointer-events-none absolute left-4 text-meta text-muted transition-all duration-150 " +

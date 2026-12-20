@@ -36,7 +36,8 @@ export default function PrivacyPage() {
             <TextSection title="Cookies">
                 <p>
                     The site doesn&apos;t use advertising or tracking cookies. The only cookie it sets keeps me signed
-                    in to the admin area.
+                    in to the admin area. Your bag is saved in your own browser, not sent anywhere, until you check
+                    out.
                 </p>
             </TextSection>
             <TextSection title="Your choices">

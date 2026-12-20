@@ -18,7 +18,7 @@ export interface Work {
     status: WorkStatus;
 }
 
-interface WorkRecord {
+export interface WorkRecord {
     _id: { toString(): string };
     title: string;
     year: string;
@@ -33,7 +33,7 @@ interface WorkRecord {
     isSold?: boolean;
 }
 
-function toWork(record: WorkRecord): Work {
+export function toWork(record: WorkRecord): Work {
     const images = record.images?.length ? record.images : record.imageUrl ? [record.imageUrl] : [];
     return {
         id: record._id.toString(),

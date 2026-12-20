@@ -16,6 +16,7 @@ When this spec and an export disagree, the export wins.
 | `hairline` | `#DCD7CC` | Every 1px border, image frames, dividers |
 | `ink` | `#1C1B18` | All primary text, solid button fill, active nav item |
 | `muted` | `#726D64` | Prices, sizes, labels, inactive nav, secondary links |
+| `danger` | `#8C3A2B` | Errors only: error toasts and invalid field borders. Added in code (not in the Paper file); 7:1 with canvas text |
 
 Rules: no pure `#FFFFFF`, no pure `#000000`, no accent colour. The paintings supply all the colour.
 

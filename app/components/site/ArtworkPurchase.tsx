@@ -1,21 +1,38 @@
-import Button from "./Button";
-import { whatsappUrl } from "@/lib/site";
-import type { Work } from "@/lib/works";
+"use client";
 
-// The action under the price on the artwork page.
-// Until the bag and checkout exist (plan Phase 5), Purchase starts a WhatsApp
-// message to Nick, which is how buying works on the current site.
-export default function ArtworkPurchase({ work }: { work: Work }) {
+import { useRouter } from "next/navigation";
+import Button from "./Button";
+import { addToBag } from "./bag";
+import { whatsappUrl } from "@/lib/site";
+import type { WorkStatus } from "@/models/GalleryWork";
+
+// The action under the price on the artwork page. Purchase puts the piece in the bag
+// and goes straight to checkout. A piece without a price can't be bought online, so
+// it gets a WhatsApp enquiry instead.
+export default function ArtworkPurchase({
+    id,
+    title,
+    status,
+    hasPrice,
+}: {
+    id: string;
+    title: string;
+    status: WorkStatus;
+    hasPrice: boolean;
+}) {
+    const router = useRouter();
     const external = { target: "_blank", rel: "noopener noreferrer" } as const;
     const sizing = "w-full md:w-auto";
 
-    if (work.status === "available") {
+    if (status === "available" && hasPrice) {
         return (
             <Button
                 variant="solid"
                 large
-                href={whatsappUrl(`Hi, I'd like to buy "${work.title}".`)}
-                {...external}
+                onClick={() => {
+                    addToBag(id);
+                    router.push("/checkout");
+                }}
                 className={`${sizing} md:py-2.5`}
             >
                 Purchase
@@ -23,7 +40,21 @@ export default function ArtworkPurchase({ work }: { work: Work }) {
         );
     }
 
-    if (work.status === "reserved") {
+    if (status === "available") {
+        return (
+            <Button
+                variant="solid"
+                large
+                href={whatsappUrl(`Hi, I'm interested in "${title}". What's the price?`)}
+                {...external}
+                className={`${sizing} md:py-2.5`}
+            >
+                Ask about this piece
+            </Button>
+        );
+    }
+
+    if (status === "reserved") {
         return <p className="text-meta text-muted">Reserved</p>;
     }
 
@@ -31,7 +62,7 @@ export default function ArtworkPurchase({ work }: { work: Work }) {
         <div className="flex flex-col items-start gap-4">
             <p className="text-meta text-muted">Sold</p>
             <Button
-                href={whatsappUrl(`Hi, I love "${work.title}". Do you have similar work available?`)}
+                href={whatsappUrl(`Hi, I love "${title}". Do you have similar work available?`)}
                 {...external}
                 className={sizing}
             >

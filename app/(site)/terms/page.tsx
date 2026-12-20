@@ -18,7 +18,11 @@ export default function TermsPage() {
                 </p>
             </TextSection>
             <TextSection title="Prices and payment">
-                <p>Prices are in Kenyan shillings (KSh). A painting is yours once it&apos;s paid for in full.</p>
+                <p>
+                    Prices are in Kenyan shillings (KSh). Placing an order sets the painting aside for you; nothing is
+                    charged online. I&apos;ll contact you to arrange payment, and the painting is yours once it&apos;s
+                    paid for in full.
+                </p>
             </TextSection>
             <TextSection title="Delivery">
                 <p>
