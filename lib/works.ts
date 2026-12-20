@@ -1,4 +1,6 @@
 // Server-only: reads MongoDB. Use from server components and route handlers.
+import { cache } from 'react';
+import { isValidObjectId } from 'mongoose';
 import dbConnect from '@/lib/db';
 import GalleryWork, { type WorkStatus } from '@/models/GalleryWork';
 
@@ -54,3 +56,16 @@ export async function getWorks(): Promise<Work[]> {
     const records = await GalleryWork.find({}).sort({ createdAt: -1 }).lean<WorkRecord[]>();
     return records.map(toWork).filter((work) => work.images.length > 0);
 }
+
+/**
+ * One work by id, or null if the id is malformed or unknown. Wrapped in React's
+ * cache() so the page and its metadata share a single database read per request.
+ */
+export const getWork = cache(async (id: string): Promise<Work | null> => {
+    if (!isValidObjectId(id)) return null;
+    await dbConnect();
+    const record = await GalleryWork.findById(id).lean<WorkRecord>();
+    if (!record) return null;
+    const work = toWork(record);
+    return work.images.length > 0 ? work : null;
+});

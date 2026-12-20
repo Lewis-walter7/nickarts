@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    // 60 is for small thumbnails (artwork page); 75 is the default for everything else.
+    qualities: [60, 75],
     remotePatterns: [
       {
         protocol: "https",
