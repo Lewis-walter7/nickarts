@@ -1,16 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Cookie, DM_Sans, Zeyada } from "next/font/google";
 import "./globals.css";
 
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Redesign type: Zeyada for the signature only, Cookie for artwork titles only,
+// DM Sans for everything else. Tokens that use these live in globals.css.
+const zeyada = Zeyada({
+  variable: "--font-zeyada",
+  weight: "400",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const cookie = Cookie({
+  variable: "--font-cookie",
+  weight: "400",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -57,8 +68,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-dark text-white overflow-x-hidden`}>
+    <html lang="en" className={`${zeyada.variable} ${cookie.variable} ${dmSans.variable}`}>
+      {/* Body uses the new canvas/ink defaults. Pages that haven't been redesigned yet
+          get the old dark look from their layouts (public layout, admin layouts). */}
+      <body className="antialiased bg-canvas text-ink overflow-x-hidden">
         {children}
       </body>
     </html>

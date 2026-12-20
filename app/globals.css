@@ -1,8 +1,44 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Redesign tokens ("Mild meadow"). Source: design/SPEC.md
+   ------------------------------------------------------------------ */
 @theme {
-  --font-sans: "Inter", "Geist", "Arial", sans-serif;
+  /* Colour: warm neutrals only, the paintings supply the colour */
+  --color-canvas: #F8F6F1;    /* page background */
+  --color-surface: #EFECE4;   /* checkout panel, mobile fields */
+  --color-hairline: #DCD7CC;  /* every 1px border and image frame */
+  --color-ink: #1C1B18;       /* primary text, solid buttons */
+  --color-ink-hover: #33312D; /* solid button hover (ink mixed 10% toward canvas) */
+  --color-muted: #726D64;     /* prices, sizes, labels, inactive nav */
 
+  /* Type scale (size / line height) */
+  --text-signature: 26px;
+  --text-signature--line-height: 32px;
+  --text-title: 34px;          /* artwork titles (Cookie) and page headings (DM Sans) */
+  --text-title--line-height: 39px;
+  --text-menu: 34px;           /* mobile menu links */
+  --text-menu--line-height: 44px;
+  --text-story: 16px;          /* story and body copy */
+  --text-story--line-height: 26px;
+  --text-total: 16px;          /* checkout total */
+  --text-total--line-height: 20px;
+  --text-card: 15px;           /* card and row titles, detail-page price */
+  --text-card--line-height: 20px;
+  --text-meta: 13px;           /* price · size, labels, nav, buttons */
+  --text-meta--line-height: 16px;
+  --text-note: 13px;           /* delivery note and other small paragraphs */
+  --text-note--line-height: 20px;
+
+  --tracking-heading: -0.02em;
+
+  --radius-ui: 2px;            /* buttons, fields, panels */
+
+  --container-content: 1152px; /* 1280 frame minus 64px margins */
+  --container-story: 420px;    /* max width of story text */
+
+  /* Legacy tokens: still used by pages that haven't been redesigned yet */
+  --font-sans: "Inter", "Geist", "Arial", sans-serif;
   --color-primary: #FF4D00;
   --color-primary-hover: #E64500;
   --color-dark: #050505;
@@ -10,21 +46,34 @@
   --color-border: rgba(255, 255, 255, 0.1);
 }
 
+/* Font tokens point at next/font variables set on <html>, so they must be inlined */
+@theme inline {
+  --font-signature: var(--font-zeyada), cursive;  /* "Nick Wayne" signature only */
+  --font-title: var(--font-cookie), cursive;      /* artwork titles only */
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+}
+
 :root {
-  --background: #050505;
-  --foreground: #ffffff;
   --primary: #FF4D00;
   --glow: radial-gradient(circle at center, rgba(255, 77, 0, 0.15) 0%, transparent 70%);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
   overflow-x: hidden;
 }
 
 @layer utilities {
+  /* Old dark look, applied by the public and admin layouts until each page is redesigned */
+  .legacy-theme {
+    min-height: 100vh;
+    background: var(--color-dark);
+    color: #ffffff;
+    font-family: var(--font-sans);
+  }
+
   .glass {
     background: rgba(255, 255, 255, 0.03);
     backdrop-filter: blur(12px);
