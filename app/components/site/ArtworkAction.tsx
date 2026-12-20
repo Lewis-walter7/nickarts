@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Button from "./Button";
 import { useBag } from "./bag";
 import type { WorkStatus } from "@/models/GalleryWork";
@@ -20,6 +21,13 @@ export default function ArtworkAction({
     className?: string;
 }) {
     const { has, add } = useBag();
+    // "I want this" (a button) becomes "In your bag" (a link). Move keyboard focus to the
+    // link so it isn't lost when the button disappears.
+    const linkRef = useRef<HTMLAnchorElement>(null);
+    const [justAdded, setJustAdded] = useState(false);
+    useEffect(() => {
+        if (justAdded) linkRef.current?.focus();
+    }, [justAdded]);
 
     if (status !== "available") {
         return (
@@ -39,14 +47,20 @@ export default function ArtworkAction({
 
     if (has(id)) {
         return (
-            <Button href="/checkout" className={`border-ink ${className ?? ""}`}>
+            <Button ref={linkRef} href="/checkout" className={`border-ink ${className ?? ""}`}>
                 In your bag
             </Button>
         );
     }
 
     return (
-        <Button onClick={() => add(id)} className={className}>
+        <Button
+            onClick={() => {
+                add(id);
+                setJustAdded(true);
+            }}
+            className={className}
+        >
             I want this
         </Button>
     );

@@ -10,7 +10,7 @@
   --color-hairline: #DCD7CC;  /* every 1px border and image frame */
   --color-ink: #1C1B18;       /* primary text, solid buttons */
   --color-ink-hover: #33312D; /* solid button hover (ink mixed 10% toward canvas) */
-  --color-muted: #726D64;     /* prices, sizes, labels, inactive nav */
+  --color-muted: #6B665D;     /* prices, sizes, labels, inactive nav. Paper has #726D64; darkened to pass 4.5:1 on surface (4.8:1) and canvas (5.3:1) */
   --color-danger: #8C3A2B;    /* errors only: error toasts, invalid field borders (7:1 with canvas) */
   --color-dropzone: #B9B2A5;  /* dashed border of the admin photo drop zone only */
 
@@ -89,3 +89,13 @@ body {
       radial-gradient(circle at 20% 80%, rgba(255, 77, 0, 0.05) 0%, transparent 40%);
   }
 }
+
+/* Storefront focus ring: one consistent ink outline for keyboard focus on links and
+   buttons (fields show focus with an ink border instead). Scoped to [data-site] so the
+   admin keeps its own styles. */
+[data-site] :where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+

@@ -20,6 +20,7 @@ export default async function WorksPage() {
 
     return (
         <Container>
+            <h1 className="sr-only">Works</h1>
             <p className="mt-12 max-w-story text-story text-ink md:mt-16">
                 Original paintings by me. Every piece is one of one.
             </p>

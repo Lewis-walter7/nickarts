@@ -21,8 +21,10 @@ function useHydrated() {
 const headingClass = "text-title font-medium tracking-heading text-ink";
 
 // Checkout (design/SPEC.md §3, Checkout; §4, Mobile Checkout).
-// Desktop: one bordered row per piece on the left, the surface panel with the form on
-// the right. Phones: heading, list, fields, total, Purchase.
+// Desktop (lg, 1024+): one bordered row per piece on the left, the surface panel with
+// the form on the right. Phones and tablets: heading, list, fields, total, Purchase; on
+// tablets the column is held to 584px. The two-column layout starts at lg, not md,
+// because at 768 the 232px thumbnails leave no room for the text.
 export default function Checkout() {
     const hydrated = useHydrated();
     const router = useRouter();
@@ -109,7 +111,7 @@ export default function Checkout() {
     if (loadError) {
         return (
             <Container>
-                <div className="mt-12 flex max-w-story flex-col items-start gap-5 md:mt-16">
+                <div className="mt-12 flex max-w-story flex-col items-start gap-5 lg:mt-16">
                     <h1 className={headingClass}>Check Out</h1>
                     <p className="text-story text-ink">Your bag didn&apos;t load this time.</p>
                     <Button
@@ -128,7 +130,7 @@ export default function Checkout() {
     if (items.length === 0) {
         return (
             <Container>
-                <div className="mt-12 flex max-w-story flex-col items-start gap-5 md:mt-16">
+                <div className="mt-12 flex max-w-story flex-col items-start gap-5 lg:mt-16">
                     <h1 className={headingClass}>Check Out</h1>
                     <p className="text-story text-ink">Your bag is empty.</p>
                     <Button href="/">Browse works</Button>
@@ -139,10 +141,10 @@ export default function Checkout() {
 
     return (
         <Container>
-            <div className="mt-6 flex flex-col gap-8 md:mt-10 md:grid md:grid-cols-[minmax(0,584fr)_minmax(0,504fr)] md:items-start md:gap-16">
-                <h1 className={`${headingClass} md:hidden`}>Check Out</h1>
+            <div className="mt-6 flex flex-col gap-8 md:max-w-[584px] lg:mt-10 lg:max-w-none lg:grid lg:grid-cols-[minmax(0,584fr)_minmax(0,504fr)] lg:items-start lg:gap-16">
+                <h1 className={`${headingClass} lg:hidden`}>Check Out</h1>
 
-                <ul aria-label="Your bag" className="flex flex-col border-t border-hairline md:gap-4 md:border-t-0">
+                <ul aria-label="Your bag" className="flex flex-col border-t border-hairline lg:gap-4 lg:border-t-0">
                     {items.map((work) => (
                         <BagRow key={work.id} work={work} onRemove={() => handleRemove(work)} />
                     ))}
@@ -155,9 +157,9 @@ export default function Checkout() {
                         const name = (event.target as HTMLInputElement).name as OrderField;
                         if (fieldErrors[name]) setFieldErrors((prev) => ({ ...prev, [name]: undefined }));
                     }}
-                    className="flex flex-col gap-8 md:sticky md:top-8 md:gap-6 md:rounded-ui md:bg-surface md:p-8"
+                    className="flex flex-col gap-8 lg:sticky lg:top-8 lg:gap-6 lg:rounded-ui lg:bg-surface lg:p-8"
                 >
-                    <h1 className={`${headingClass} hidden md:block`}>Check Out</h1>
+                    <h1 className={`${headingClass} hidden lg:block`}>Check Out</h1>
 
                     <div className="flex flex-col gap-3">
                         <Field label="Name" name="name" autoComplete="name" required maxLength={100} aria-invalid={Boolean(fieldErrors.name)} />
@@ -189,10 +191,10 @@ export default function Checkout() {
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-4 md:gap-5">
-                        <p className="flex justify-between text-total font-medium text-ink md:justify-start md:gap-1.5">
+                    <div className="flex flex-col gap-4 lg:gap-5">
+                        <p className="flex justify-between text-total font-medium text-ink lg:justify-start lg:gap-1.5">
                             <span>
-                                Total<span className="hidden md:inline">:</span>
+                                Total<span className="hidden lg:inline">:</span>
                             </span>
                             <span className="tabular-nums">{formatKsh(total)}</span>
                         </p>
@@ -254,15 +256,15 @@ function PurchaseButton({ phase, disabled }: { phase: "idle" | "submitting" | "p
 function BagRow({ work, onRemove }: { work: BagWork; onRemove: () => void }) {
     const meta = cardMeta(work);
     return (
-        <li className="flex gap-4 border-b border-hairline py-4 md:gap-6 md:border md:p-4">
-            <div className="relative h-24 w-20 shrink-0 overflow-hidden border border-hairline bg-surface md:h-[264px] md:w-[232px]">
+        <li className="flex gap-4 border-b border-hairline py-4 lg:gap-6 lg:border lg:p-4">
+            <div className="relative h-24 w-20 shrink-0 overflow-hidden border border-hairline bg-surface lg:h-[264px] lg:w-[232px]">
                 {work.image && (
-                    <Image src={work.image} alt="" fill sizes="(min-width: 768px) 232px, 80px" className="object-cover" />
+                    <Image src={work.image} alt="" fill sizes="(min-width: 1024px) 232px, 80px" className="object-cover" />
                 )}
             </div>
             {/* Details at the top, Remove at the bottom: both ends of the column line up
                 with the thumbnail, so the row reads as one balanced block. */}
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 md:py-1">
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 lg:py-1">
                 <div className="flex min-w-0 flex-col gap-1">
                     <p className="text-card text-ink">{work.title}</p>
                     {meta && <p className="text-meta text-muted tabular-nums">{meta}</p>}
@@ -291,12 +293,12 @@ function CheckoutSkeleton() {
             <div
                 aria-busy="true"
                 aria-label="Loading your bag"
-                className="mt-6 flex flex-col gap-8 md:mt-10 md:grid md:grid-cols-[minmax(0,584fr)_minmax(0,504fr)] md:gap-16"
+                className="mt-6 flex flex-col gap-8 lg:mt-10 lg:grid lg:grid-cols-[minmax(0,584fr)_minmax(0,504fr)] lg:gap-16"
             >
                 <div className="flex flex-col gap-4">
-                    <div className="h-[120px] animate-pulse bg-surface md:h-[298px]" />
+                    <div className="h-[120px] animate-pulse bg-surface lg:h-[298px]" />
                 </div>
-                <div className="h-[420px] animate-pulse rounded-ui bg-surface md:h-[530px]" />
+                <div className="h-[420px] animate-pulse rounded-ui bg-surface lg:h-[530px]" />
             </div>
         </Container>
     );

@@ -68,11 +68,15 @@ export default function SiteHeader() {
                             onClick={() => setMenuOpen(true)}
                             aria-expanded={menuOpen}
                             aria-controls="mobile-menu"
-                            className="cursor-pointer"
+                            className="relative cursor-pointer after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
                         >
                             Menu
                         </button>
-                        <Link href={bagLink.href} aria-label={bagAriaLabel(bagCount)}>
+                        <Link
+                            href={bagLink.href}
+                            aria-label={bagAriaLabel(bagCount)}
+                            className="relative after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
+                        >
                             {bagLabel(bagCount)}
                         </Link>
                     </div>

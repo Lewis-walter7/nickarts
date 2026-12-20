@@ -29,7 +29,7 @@ function BackLink({ className }: { className?: string }) {
     return (
         <Link
             href="/"
-            className={`text-meta font-medium text-muted transition-colors duration-150 hover:text-ink ${className ?? ""}`}
+            className={`text-meta font-medium text-muted transition-colors duration-150 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:text-ink ${className ?? ""}`}
         >
             ← All works
         </Link>
@@ -48,7 +48,7 @@ export default async function ArtworkPage({ params }: Props) {
         <Container>
             <div className="mt-6 md:mt-10 md:grid md:grid-cols-[minmax(0,584fr)_minmax(0,504fr)] md:gap-16">
                 <div className="flex flex-col gap-3">
-                    <BackLink className="md:hidden" />
+                    <BackLink className="relative self-start md:hidden" />
                     <ArtworkImages images={work.images} title={work.title} />
                 </div>
 

@@ -5,9 +5,9 @@ import NotFoundMessage from "./components/site/NotFoundMessage";
 // URLs that match no route render with the root layout only, so this adds the site chrome itself.
 export default function NotFound() {
     return (
-        <div className="flex min-h-screen flex-col">
+        <div data-site className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1">
+            <main id="main" className="flex-1">
                 <NotFoundMessage />
             </main>
             <SiteFooter />

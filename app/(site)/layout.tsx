@@ -7,9 +7,17 @@ import SiteToaster from "../components/site/SiteToaster";
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
     return (
         // Column layout keeps the footer at the bottom of short pages.
-        <div className="flex min-h-screen flex-col">
+        <div data-site className="flex min-h-screen flex-col">
+            <a
+                href="#main"
+                className="sr-only rounded-ui bg-ink px-4 py-2 text-meta font-medium text-canvas focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+            >
+                Skip to content
+            </a>
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+                {children}
+            </main>
             <SiteFooter />
             <SiteToaster />
         </div>
