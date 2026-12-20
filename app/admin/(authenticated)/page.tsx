@@ -13,7 +13,15 @@ interface GalleryWork {
     description: string;
     price?: number;
     isSold?: boolean;
+    medium?: string;
+    widthCm?: number;
+    heightCm?: number;
+    status?: 'available' | 'reserved' | 'sold';
 }
+
+// Empty number fields: undefined when creating (field left out), null when editing (clears it).
+const toNumber = (value: string) => (value.trim() === '' ? undefined : parseFloat(value));
+const toNumberOrNull = (value: string) => (value.trim() === '' ? null : parseFloat(value));
 
 const emptyForm = {
     title: '',
@@ -22,6 +30,9 @@ const emptyForm = {
     images: [] as string[],
     description: '',
     price: '',
+    medium: '',
+    widthCm: '',
+    heightCm: '',
 };
 
 export default function AdminPage() {
@@ -35,6 +46,10 @@ export default function AdminPage() {
         year: '',
         description: '',
         price: '',
+        medium: '',
+        widthCm: '',
+        heightCm: '',
+        status: 'available' as 'available' | 'reserved' | 'sold',
     });
     const [editImages, setEditImages] = useState<string[]>([]);
     const [saving, setSaving] = useState(false);
@@ -62,7 +77,12 @@ export default function AdminPage() {
             const res = await fetch('/api/gallery', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...formData, price: formData.price ? parseFloat(formData.price) : undefined }),
+                body: JSON.stringify({
+                    ...formData,
+                    price: toNumber(formData.price),
+                    widthCm: toNumber(formData.widthCm),
+                    heightCm: toNumber(formData.heightCm),
+                }),
             });
             if (res.ok) {
                 setFormData({ ...emptyForm });
@@ -103,10 +123,14 @@ export default function AdminPage() {
         setEditImages(work.images ?? []);
         setEditForm({
             title: work.title,
-            category: work.category,
+            category: work.category ?? '',
             year: work.year,
             description: work.description,
             price: work.price?.toString() ?? '',
+            medium: work.medium ?? '',
+            widthCm: work.widthCm?.toString() ?? '',
+            heightCm: work.heightCm?.toString() ?? '',
+            status: work.status ?? (work.isSold ? 'sold' : 'available'),
         });
     };
 
@@ -121,7 +145,9 @@ export default function AdminPage() {
                 body: JSON.stringify({
                     ...editForm,
                     images: editImages,
-                    price: editForm.price ? parseFloat(editForm.price) : undefined,
+                    price: toNumberOrNull(editForm.price),
+                    widthCm: toNumberOrNull(editForm.widthCm),
+                    heightCm: toNumberOrNull(editForm.heightCm),
                 }),
             });
             if (res.ok) {
@@ -191,11 +217,33 @@ export default function AdminPage() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-xs font-bold text-zinc-400 mb-1">Category</label>
-                                    <input required value={editForm.category} onChange={e => setEditForm({ ...editForm, category: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                                    <input value={editForm.category} placeholder="Optional" onChange={e => setEditForm({ ...editForm, category: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
                                 </div>
                                 <div>
                                     <label className="block text-xs font-bold text-zinc-400 mb-1">Price (Optional)</label>
                                     <input type="number" value={editForm.price} onChange={e => setEditForm({ ...editForm, price: e.target.value })} placeholder="e.g. 5000" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="sm:col-span-3">
+                                    <label className="block text-xs font-bold text-zinc-400 mb-1">Medium</label>
+                                    <input value={editForm.medium} onChange={e => setEditForm({ ...editForm, medium: e.target.value })} placeholder="e.g. Acrylic on canvas" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-zinc-400 mb-1">Width (cm)</label>
+                                    <input type="number" min="1" value={editForm.widthCm} onChange={e => setEditForm({ ...editForm, widthCm: e.target.value })} placeholder="e.g. 60" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-zinc-400 mb-1">Height (cm)</label>
+                                    <input type="number" min="1" value={editForm.heightCm} onChange={e => setEditForm({ ...editForm, heightCm: e.target.value })} placeholder="e.g. 80" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold text-zinc-400 mb-1">Status</label>
+                                    <select value={editForm.status} onChange={e => setEditForm({ ...editForm, status: e.target.value as 'available' | 'reserved' | 'sold' })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50">
+                                        <option value="available">Available</option>
+                                        <option value="reserved">Reserved</option>
+                                        <option value="sold">Sold</option>
+                                    </select>
                                 </div>
                             </div>
                             <div>
@@ -261,11 +309,26 @@ export default function AdminPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-bold text-zinc-400 mb-2">Category</label>
-                            <input type="text" required placeholder="e.g. Sculpture" value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                            <input type="text" placeholder="Optional" value={formData.category} onChange={e => setFormData({ ...formData, category: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
                         </div>
                         <div>
                             <label className="block text-sm font-bold text-zinc-400 mb-2">Price (Optional)</label>
                             <input type="number" placeholder="e.g. 5000" value={formData.price} onChange={e => setFormData({ ...formData, price: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="sm:col-span-3">
+                            <label className="block text-sm font-bold text-zinc-400 mb-2">Medium</label>
+                            <input type="text" placeholder="e.g. Acrylic on canvas" value={formData.medium} onChange={e => setFormData({ ...formData, medium: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-bold text-zinc-400 mb-2">Width (cm)</label>
+                            <input type="number" min="1" placeholder="e.g. 60" value={formData.widthCm} onChange={e => setFormData({ ...formData, widthCm: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-bold text-zinc-400 mb-2">Height (cm)</label>
+                            <input type="number" min="1" placeholder="e.g. 80" value={formData.heightCm} onChange={e => setFormData({ ...formData, heightCm: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary/50" />
                         </div>
                     </div>
 
@@ -308,9 +371,12 @@ export default function AdminPage() {
                                             {work.isSold && (
                                                 <span className="text-[9px] font-black text-emerald-400 uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">Sold</span>
                                             )}
+                                            {work.status === 'reserved' && (
+                                                <span className="text-[9px] font-black text-amber-300 uppercase tracking-widest bg-amber-500/10 border border-amber-500/30 px-2 py-0.5 rounded-full">Reserved</span>
+                                            )}
                                         </div>
                                         <p className="text-xs text-zinc-500 uppercase tracking-wider">
-                                            {work.category} • {work.year}{work.price ? <><br className="sm:hidden" /><span className="sm:before:content-['_•_']">{` KES ${work.price.toLocaleString()}`}</span></> : ''}
+                                            {[work.category, work.year].filter(Boolean).join(' • ')}{work.price ? <><br className="sm:hidden" /><span className="sm:before:content-['_•_']">{` KES ${work.price.toLocaleString()}`}</span></> : ''}
                                         </p>
                                     </div>
                                     {/* Actions */}

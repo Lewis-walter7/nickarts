@@ -1,0 +1,56 @@
+// Server-only: reads MongoDB. Use from server components and route handlers.
+import dbConnect from '@/lib/db';
+import GalleryWork, { type WorkStatus } from '@/models/GalleryWork';
+
+/** A work as the public site uses it: plain data, safe to pass to client components. */
+export interface Work {
+    id: string;
+    title: string;
+    year: string;
+    images: string[];
+    description: string;
+    price: number | null;
+    medium: string | null;
+    widthCm: number | null;
+    heightCm: number | null;
+    status: WorkStatus;
+}
+
+interface WorkRecord {
+    _id: { toString(): string };
+    title: string;
+    year: string;
+    images?: string[];
+    imageUrl?: string; // very old records stored a single image here
+    description: string;
+    price?: number | null;
+    medium?: string | null;
+    widthCm?: number | null;
+    heightCm?: number | null;
+    status?: WorkStatus | null;
+    isSold?: boolean;
+}
+
+function toWork(record: WorkRecord): Work {
+    const images = record.images?.length ? record.images : record.imageUrl ? [record.imageUrl] : [];
+    return {
+        id: record._id.toString(),
+        title: record.title,
+        year: record.year,
+        images,
+        description: record.description,
+        price: record.price ?? null,
+        medium: record.medium ?? null,
+        widthCm: record.widthCm ?? null,
+        heightCm: record.heightCm ?? null,
+        // Records saved before `status` existed only have isSold.
+        status: record.status ?? (record.isSold ? 'sold' : 'available'),
+    };
+}
+
+/** All works, newest first. Works without an image are left out of the public site. */
+export async function getWorks(): Promise<Work[]> {
+    await dbConnect();
+    const records = await GalleryWork.find({}).sort({ createdAt: -1 }).lean<WorkRecord[]>();
+    return records.map(toWork).filter((work) => work.images.length > 0);
+}
