@@ -34,6 +34,7 @@
 
   --radius-ui: 2px;            /* buttons, fields, panels */
 
+  --container-page: 1280px;    /* design frame width; content + 64px margins */
   --container-content: 1152px; /* 1280 frame minus 64px margins */
   --container-story: 420px;    /* max width of story text */
 
