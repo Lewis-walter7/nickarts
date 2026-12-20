@@ -14,11 +14,11 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
     const work = await getWork(id);
-    if (!work) return { title: { absolute: "Not found · NickWayne" } };
+    if (!work) return { title: "Not found" };
 
     const description = work.description.length > 160 ? `${work.description.slice(0, 157)}…` : work.description;
     return {
-        title: { absolute: `${work.title} · NickWayne` },
+        title: work.title,
         description,
         openGraph: { title: work.title, description, images: [{ url: work.images[0], alt: work.title }] },
         twitter: { card: "summary_large_image", title: work.title, description, images: [work.images[0]] },

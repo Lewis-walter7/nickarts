@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cookie, DM_Sans, Zeyada } from "next/font/google";
 import "./globals.css";
+import { site } from "@/lib/site";
 
 // Redesign type: Zeyada for the signature only, Cookie for artwork titles only,
 // DM Sans for everything else. Tokens that use these live in globals.css.
@@ -25,36 +26,25 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nickarts.com"),
+  metadataBase: new URL(site.url),
   title: {
-    default: "NickArts | Premium Art Studio",
-    template: "%s | NickArts Studio"
+    default: `${site.name} · Original paintings`,
+    template: `%s · ${site.name}`,
   },
-  description: "Elite contemporary artistic vision. Transcend boundaries with museum-grade physical masterpieces and digital rarities in Nairobi, Kenya.",
-  keywords: ["contemporary art", "Nairobi art studio", "abstract paintings", "digital art", "NickArts", "fine art Kenya"],
-  authors: [{ name: "Wayne Otanga" }],
-  creator: "Wayne Otanga",
+  description: site.description,
+  authors: [{ name: site.signature }],
+  creator: site.signature,
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://nickarts.com",
-    siteName: "NickArts",
-    title: "NickArts | Premium Art Studio",
-    description: "Transcending the boundaries of physical and digital expression. Based in Nairobi, Kenya.",
-    images: [
-      {
-        url: "/hero-art.png",
-        width: 1200,
-        height: 630,
-        alt: "NickArts Contemporary Masterpiece",
-      },
-    ],
+    siteName: site.name,
+    title: `${site.name} · Original paintings`,
+    description: site.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "NickArts | Premium Art Studio",
-    description: "Transcending the boundaries of physical and digital expression.",
-    images: ["/hero-art.png"],
+    title: `${site.name} · Original paintings`,
+    description: site.description,
   },
   robots: {
     index: true,

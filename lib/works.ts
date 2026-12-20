@@ -50,12 +50,15 @@ function toWork(record: WorkRecord): Work {
     };
 }
 
-/** All works, newest first. Works without an image are left out of the public site. */
-export async function getWorks(): Promise<Work[]> {
+/**
+ * All works, newest first. Works without an image are left out of the public site.
+ * Cached per request so a page and its metadata share one database read.
+ */
+export const getWorks = cache(async (): Promise<Work[]> => {
     await dbConnect();
     const records = await GalleryWork.find({}).sort({ createdAt: -1 }).lean<WorkRecord[]>();
     return records.map(toWork).filter((work) => work.images.length > 0);
-}
+});
 
 /**
  * One work by id, or null if the id is malformed or unknown. Wrapped in React's

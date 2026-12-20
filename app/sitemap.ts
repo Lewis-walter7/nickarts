@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
 import { getWorks } from '@/lib/works';
+import { site } from '@/lib/site';
 
-const baseUrl = 'https://nickarts.com';
+const baseUrl = site.url;
 
 // Rebuilt at most once an hour, so new paintings reach search engines without a deploy.
 export const revalidate = 3600;

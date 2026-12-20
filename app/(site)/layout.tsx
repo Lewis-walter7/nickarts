@@ -5,10 +5,11 @@ import SiteFooter from "../components/site/SiteFooter";
 // rebuilt (plan Phases 2–4); app/(public) keeps the legacy dark theme until then.
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
     return (
-        <>
+        // Column layout keeps the footer at the bottom of short pages.
+        <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main>{children}</main>
+            <main className="flex-1">{children}</main>
             <SiteFooter />
-        </>
+        </div>
     );
 }
