@@ -12,6 +12,7 @@
   --color-ink-hover: #33312D; /* solid button hover (ink mixed 10% toward canvas) */
   --color-muted: #726D64;     /* prices, sizes, labels, inactive nav */
   --color-danger: #8C3A2B;    /* errors only: error toasts, invalid field borders (7:1 with canvas) */
+  --color-dropzone: #B9B2A5;  /* dashed border of the admin photo drop zone only */
 
   /* Type scale (size / line height) */
   --text-signature: 26px;
