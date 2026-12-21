@@ -1,8 +1,47 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Redesign tokens ("Mild meadow"). Source: design/SPEC.md
+   ------------------------------------------------------------------ */
 @theme {
-  --font-sans: "Inter", "Geist", "Arial", sans-serif;
+  /* Colour: warm neutrals only, the paintings supply the colour */
+  --color-canvas: #F8F6F1;    /* page background */
+  --color-surface: #EFECE4;   /* checkout panel, mobile fields */
+  --color-hairline: #DCD7CC;  /* every 1px border and image frame */
+  --color-ink: #1C1B18;       /* primary text, solid buttons */
+  --color-ink-hover: #33312D; /* solid button hover (ink mixed 10% toward canvas) */
+  --color-muted: #6B665D;     /* prices, sizes, labels, inactive nav. Paper has #726D64; darkened to pass 4.5:1 on surface (4.8:1) and canvas (5.3:1) */
+  --color-danger: #8C3A2B;    /* errors only: error toasts, invalid field borders (7:1 with canvas) */
+  --color-dropzone: #B9B2A5;  /* dashed border of the admin photo drop zone only */
 
+  /* Type scale (size / line height) */
+  --text-signature: 26px;
+  --text-signature--line-height: 32px;
+  --text-title: 34px;          /* artwork titles (Cookie) and page headings (DM Sans) */
+  --text-title--line-height: 39px;
+  --text-menu: 34px;           /* mobile menu links */
+  --text-menu--line-height: 44px;
+  --text-story: 16px;          /* story and body copy */
+  --text-story--line-height: 26px;
+  --text-total: 16px;          /* checkout total */
+  --text-total--line-height: 20px;
+  --text-card: 15px;           /* card and row titles, detail-page price */
+  --text-card--line-height: 20px;
+  --text-meta: 13px;           /* price · size, labels, nav, buttons */
+  --text-meta--line-height: 16px;
+  --text-note: 13px;           /* delivery note and other small paragraphs */
+  --text-note--line-height: 20px;
+
+  --tracking-heading: -0.02em;
+
+  --radius-ui: 2px;            /* buttons, fields, panels */
+
+  --container-page: 1280px;    /* design frame width; content + 64px margins */
+  --container-content: 1152px; /* 1280 frame minus 64px margins */
+  --container-story: 420px;    /* max width of story text */
+
+  /* Legacy tokens: still used by pages that haven't been redesigned yet */
+  --font-sans: "Inter", "Geist", "Arial", sans-serif;
   --color-primary: #FF4D00;
   --color-primary-hover: #E64500;
   --color-dark: #050505;
@@ -10,21 +49,34 @@
   --color-border: rgba(255, 255, 255, 0.1);
 }
 
+/* Font tokens point at next/font variables set on <html>, so they must be inlined */
+@theme inline {
+  --font-signature: var(--font-zeyada), cursive;  /* "Nick Wayne" signature only */
+  --font-title: var(--font-cookie), cursive;      /* artwork titles only */
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
+}
+
 :root {
-  --background: #050505;
-  --foreground: #ffffff;
   --primary: #FF4D00;
   --glow: radial-gradient(circle at center, rgba(255, 77, 0, 0.15) 0%, transparent 70%);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
   overflow-x: hidden;
 }
 
 @layer utilities {
+  /* Old dark look, applied by the public and admin layouts until each page is redesigned */
+  .legacy-theme {
+    min-height: 100vh;
+    background: var(--color-dark);
+    color: #ffffff;
+    font-family: var(--font-sans);
+  }
+
   .glass {
     background: rgba(255, 255, 255, 0.03);
     backdrop-filter: blur(12px);
@@ -36,11 +88,88 @@ body {
     background: radial-gradient(circle at 80% 20%, rgba(255, 77, 0, 0.08) 0%, transparent 40%),
       radial-gradient(circle at 20% 80%, rgba(255, 77, 0, 0.05) 0%, transparent 40%);
   }
+}
 
-  .text-gradient {
-    background: linear-gradient(to right, #ffffff, #a1a1aa);
-    background-clip: text;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+/* Storefront focus ring: one consistent ink outline for keyboard focus on links and
+   buttons (fields show focus with an ink border instead). Scoped to [data-site] so the
+   admin keeps its own styles. */
+[data-site] :where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Phase 8 motion. Kept to a few quiet, functional moves; all off under reduced motion. */
+
+/* Bag drawer: a native <dialog> sliding in from the right over a light ink backdrop. */
+.bag-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-hairline);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  translate: 100% 0;
+  transition:
+    translate 280ms cubic-bezier(0.2, 0, 0, 1),
+    display 280ms allow-discrete,
+    overlay 280ms allow-discrete;
+}
+.bag-drawer[open] {
+  translate: 0 0;
+}
+@starting-style {
+  .bag-drawer[open] {
+    translate: 100% 0;
   }
+}
+.bag-drawer::backdrop {
+  background: rgb(28 27 24 / 0);
+  transition:
+    background-color 280ms ease-out,
+    display 280ms allow-discrete,
+    overlay 280ms allow-discrete;
+}
+.bag-drawer[open]::backdrop {
+  background: rgb(28 27 24 / 0.2);
+}
+@starting-style {
+  .bag-drawer[open]::backdrop {
+    background: rgb(28 27 24 / 0);
+  }
+}
+
+/* Mobile menu: a short fade in. */
+.mobile-menu {
+  transition: opacity 200ms ease-out;
+}
+@starting-style {
+  .mobile-menu {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bag-drawer,
+  .bag-drawer::backdrop,
+  .mobile-menu {
+    transition: none;
+  }
+}
+
+/* No page scrolling behind an open drawer. Set on body, not html: body has
+   overflow-x hidden, and hiding html's overflow would make body its own scroll
+   container. */
+:root:has(dialog[data-lock-scroll][open]) body {
+  overflow: hidden;
+}
+/* Keep the scrollbar's space while locked so the page behind doesn't shift. */
+:root:has(dialog[data-lock-scroll][open]) {
+  scrollbar-gutter: stable;
 }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import GalleryWork from '@/models/GalleryWork';
 import { getSession } from '@/lib/auth';
+import { normalizeWorkInput } from '@/lib/workInput';
 
 export async function GET(
     request: Request,
@@ -64,7 +65,7 @@ export async function PUT(
         const body = await request.json();
         const updatedWork = await GalleryWork.findByIdAndUpdate(
             id,
-            { $set: body },
+            { $set: normalizeWorkInput(body) },
             { new: true, runValidators: true }
         );
 

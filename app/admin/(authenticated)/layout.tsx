@@ -1,41 +1,27 @@
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth";
+import AdminHeader from "../../components/admin/AdminHeader";
+import SiteToaster from "../../components/site/SiteToaster";
+import { getPendingOrders, requireAdmin } from "@/lib/admin";
 import dbConnect from "@/lib/db";
 import User from "@/models/User";
-import LogoutButton from "./LogoutButton";
 
-export default async function AdminLayout({
-    children,
-}: {
-    children: React.ReactNode;
-}) {
-    const session = await getSession();
+export const dynamic = "force-dynamic";
 
-    if (!session || !session.userId) {
-        redirect("/admin/login");
-    }
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+    const session = await requireAdmin();
 
-    // CRITICAL: Check if user actually exists in DB
-    // This allows "immediate logout" if the user is deleted
+    // A deleted user's session stops working straight away.
     await dbConnect();
-    const userExists = await User.findById(session.userId);
+    const userExists = await User.exists({ _id: session.userId });
+    if (!userExists) redirect("/admin/login");
 
-    if (!userExists) {
-        redirect("/admin/login");
-    }
+    const pending = await getPendingOrders();
 
     return (
-        <div className="min-h-screen bg-zinc-950 text-zinc-200">
-            <div className="max-w-7xl mx-auto px-4 py-6 md:p-8">
-                <header className="mb-6 md:mb-10 border-b border-zinc-800 pb-5 flex flex-col sm:flex-row gap-3 sm:gap-0 justify-between items-start sm:items-center">
-                    <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">NickArts <span className="text-primary italic">Admin</span></h1>
-                    <div className="flex items-center gap-4 sm:gap-6">
-                        <a href="/" className="text-sm font-bold text-zinc-500 hover:text-white transition-colors">← Back to Site</a>
-                        <LogoutButton />
-                    </div>
-                </header>
-                {children}
-            </div>
+        <div className="flex min-h-screen flex-col">
+            <AdminHeader pendingCount={pending.length} />
+            <main className="flex-1 pb-16">{children}</main>
+            <SiteToaster />
         </div>
     );
 }
