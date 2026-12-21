@@ -1,15 +1,20 @@
 "use client";
 
-import { Toaster } from "sonner";
+import { Toaster, type ToasterProps } from "sonner";
 
 // Toasts for the site (Sonner). Ink on canvas, 2px radius and DM Sans, so they read as
 // part of the design rather than a library default. One soft shadow lifts them off the page.
 // Use toast() for information and toast.error() for failures (danger fill plus an icon,
-// so colour is never the only cue).
-export default function SiteToaster() {
+// so colour is never the only cue). The bag drawer mounts a second one with its
+// own id and position; toasts reach it via toast(..., { toasterId }).
+export default function SiteToaster({
+    id,
+    position = "bottom-center",
+}: Pick<ToasterProps, "id" | "position">) {
     return (
         <Toaster
-            position="bottom-center"
+            id={id}
+            position={position}
             offset={24}
             mobileOffset={16}
             gap={8}

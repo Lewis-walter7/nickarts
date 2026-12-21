@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Button from "./Button";
-import { useBag } from "./bag";
+import { openDrawerInstead, useBag } from "./bag";
 import type { WorkStatus } from "@/models/GalleryWork";
 
 // Works page action. Available: "I want this" adds the piece to the bag, then the
@@ -47,7 +47,7 @@ export default function ArtworkAction({
 
     if (has(id)) {
         return (
-            <Button ref={linkRef} href="/checkout" className={`border-ink ${className ?? ""}`}>
+            <Button ref={linkRef} href="/checkout" onClick={openDrawerInstead} className={`border-ink ${className ?? ""}`}>
                 In your bag
             </Button>
         );

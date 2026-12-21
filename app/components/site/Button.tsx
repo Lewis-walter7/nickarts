@@ -8,6 +8,8 @@ type Variant = "outline" | "solid";
 const base =
     "inline-flex items-center justify-center rounded-ui border px-6 py-2.5 text-meta font-medium " +
     "transition-[color,background-color,border-color,scale] duration-150 cursor-pointer " +
+    // Press feedback (make-interfaces-feel-better: always 0.96); none under reduced motion.
+    "active:scale-[0.96] motion-reduce:active:scale-100 " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink " +
     "disabled:pointer-events-none disabled:opacity-50";
 

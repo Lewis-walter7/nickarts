@@ -6,16 +6,19 @@ import { usePathname } from "next/navigation";
 import Container from "./Container";
 import MobileMenu from "./MobileMenu";
 import { bagAriaLabel, bagLabel, bagLink, navLinks } from "./navLinks";
-import { useBag } from "./bag";
+import { openDrawerInstead, useBag } from "./bag";
 import { site } from "@/lib/site";
 
 // Header from design/SPEC.md. Desktop: signature + Works · About · Bag.
 // Below 768px: signature + Menu · Bag, with Menu opening the full-screen menu.
+// Bag opens the slide-over bag, except on /checkout where it is a plain link.
 export default function SiteHeader() {
     const pathname = usePathname();
     const { count: bagCount } = useBag();
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
+    const onCheckout = bagLink.isActive(pathname);
+    const bagClick = onCheckout ? undefined : openDrawerInstead;
 
     const closeMenu = useCallback(() => {
         setMenuOpen(false);
@@ -26,6 +29,7 @@ export default function SiteHeader() {
         `transition-colors duration-150 hover:text-ink ${active ? "text-ink" : "text-muted"}`;
 
     return (
+        <>
         <header>
             <Container className="pt-6 md:pt-10">
                 <div className="flex h-8 items-center justify-between">
@@ -53,6 +57,7 @@ export default function SiteHeader() {
                         })}
                         <Link
                             href={bagLink.href}
+                            onClick={bagClick}
                             aria-label={bagAriaLabel(bagCount)}
                             aria-current={bagLink.isActive(pathname) ? "page" : undefined}
                             className={linkClass(bagLink.isActive(pathname))}
@@ -74,6 +79,7 @@ export default function SiteHeader() {
                         </button>
                         <Link
                             href={bagLink.href}
+                            onClick={bagClick}
                             aria-label={bagAriaLabel(bagCount)}
                             className="relative after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']"
                         >
@@ -82,8 +88,9 @@ export default function SiteHeader() {
                     </div>
                 </div>
             </Container>
-
-            <MobileMenu open={menuOpen} onClose={closeMenu} pathname={pathname} bagCount={bagCount} />
         </header>
+
+        <MobileMenu open={menuOpen} onClose={closeMenu} pathname={pathname} bagCount={bagCount} />
+        </>
     );
 }

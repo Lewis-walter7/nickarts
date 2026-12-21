@@ -25,7 +25,7 @@ export default async function WorksPage() {
                 Original paintings by me. Every piece is one of one.
             </p>
 
-            <div className="mt-12 md:mt-16">
+            <div className="mt-10">
                 {works.length > 0 ? (
                     <WorksFeed works={works} />
                 ) : (

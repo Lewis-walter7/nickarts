@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -8,7 +8,8 @@ import Button from "./Button";
 import Container from "./Container";
 import Field from "./Field";
 import { addToBag, useBag } from "./bag";
-import { loadBagWorks, type BagWork } from "../../(site)/checkout/actions";
+import { useBagWorks } from "./useBagWorks";
+import type { BagWork } from "../../(site)/checkout/actions";
 import { cardMeta, formatKsh } from "@/lib/format";
 
 type OrderField = "name" | "phone" | "email" | "area";
@@ -28,35 +29,11 @@ const headingClass = "text-title font-medium tracking-heading text-ink";
 export default function Checkout() {
     const hydrated = useHydrated();
     const router = useRouter();
-    const { ids, remove } = useBag();
-    const [works, setWorks] = useState<Record<string, BagWork>>({});
-    const [loadError, setLoadError] = useState(false);
-    const [attempt, setAttempt] = useState(0);
+    const { remove } = useBag();
+    const { items, buyable, total, loading: loadingWorks, error: loadError, retry, markUnavailable } = useBagWorks();
     const [phase, setPhase] = useState<"idle" | "submitting" | "placed">("idle");
     const [fieldErrors, setFieldErrors] = useState<Partial<Record<OrderField, string>>>({});
-
-    // Load details for ids we haven't seen yet. Removing a piece needs no reload.
-    const missing = ids.filter((id) => !works[id]);
-    const missingKey = missing.join(",");
-    useEffect(() => {
-        if (!missingKey) return;
-        let cancelled = false;
-        loadBagWorks(missingKey.split(","))
-            .then((loaded) => {
-                if (cancelled) return;
-                setLoadError(false);
-                setWorks((prev) => ({ ...prev, ...Object.fromEntries(loaded.map((w) => [w.id, w])) }));
-            })
-            .catch(() => !cancelled && setLoadError(true));
-        return () => {
-            cancelled = true;
-        };
-    }, [missingKey, attempt]);
-
-    const items = useMemo(() => ids.map((id) => works[id]).filter((w): w is BagWork => Boolean(w)), [ids, works]);
-    const buyable = items.filter((w) => w.buyable);
-    const total = buyable.reduce((sum, w) => sum + (w.price ?? 0), 0);
-    const loading = !hydrated || (missing.length > 0 && !loadError);
+    const loading = !hydrated || loadingWorks;
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -80,13 +57,7 @@ export default function Checkout() {
                 setTimeout(() => router.push(`/order/${data.token}`), reduceMotion ? 300 : 900);
                 return;
             }
-            if (res.status === 409 && Array.isArray(data.unavailable)) {
-                setWorks((prev) => {
-                    const next = { ...prev };
-                    for (const id of data.unavailable as string[]) if (next[id]) next[id] = { ...next[id], buyable: false };
-                    return next;
-                });
-            }
+            if (res.status === 409 && Array.isArray(data.unavailable)) markUnavailable(data.unavailable);
             setFieldErrors(data.fields ?? {});
             // Put the cursor in the first field that needs fixing.
             const firstInvalid = (["name", "phone", "email", "area"] as const).find((f) => data.fields?.[f]);
@@ -114,14 +85,7 @@ export default function Checkout() {
                 <div className="mt-12 flex max-w-story flex-col items-start gap-5 lg:mt-16">
                     <h1 className={headingClass}>Check Out</h1>
                     <p className="text-story text-ink">Your bag didn&apos;t load this time.</p>
-                    <Button
-                        onClick={() => {
-                            setLoadError(false);
-                            setAttempt((n) => n + 1);
-                        }}
-                    >
-                        Try again
-                    </Button>
+                    <Button onClick={retry}>Try again</Button>
                 </div>
             </Container>
         );
@@ -230,7 +194,7 @@ function PurchaseButton({ phase, disabled }: { phase: "idle" | "submitting" | "p
             disabled={disabled}
             aria-disabled={phase !== "idle" || undefined}
             aria-label={placed ? "Order placed" : phase === "submitting" ? "Placing your order" : "Purchase"}
-            className="active:scale-[0.96] motion-reduce:active:scale-100 aria-disabled:cursor-default"
+            className="aria-disabled:cursor-default"
         >
             <span className="grid place-items-center">
                 <span aria-hidden={placed} className={`${swap} ${placed ? "-translate-y-1 opacity-0 blur-[4px]" : ""}`}>

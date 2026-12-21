@@ -70,3 +70,44 @@ export function useBag() {
     const has = useCallback((id: string) => ids.includes(id), [ids]);
     return { ids, count: ids.length, has, add: addToBag, remove: removeFromBag };
 }
+
+// ---------- Bag drawer ----------
+// Whether the slide-over bag is open. Any component can open it (header, "In your bag");
+// BagDrawer in the site layout renders it.
+let drawerOpen = false;
+const drawerListeners = new Set<() => void>();
+
+function setDrawer(open: boolean) {
+    if (drawerOpen === open) return;
+    drawerOpen = open;
+    drawerListeners.forEach((listener) => listener());
+}
+
+export const openBagDrawer = () => setDrawer(true);
+export const closeBagDrawer = () => setDrawer(false);
+
+export function useBagDrawer() {
+    return useSyncExternalStore(
+        (listener) => {
+            drawerListeners.add(listener);
+            return () => drawerListeners.delete(listener);
+        },
+        () => drawerOpen,
+        () => false
+    );
+}
+
+// The drawer is for tablets and up (Tailwind's md). On a phone the bag link
+// goes straight to the checkout page, which already lists the bag.
+export const DRAWER_QUERY = "(min-width: 48rem)";
+
+/**
+ * Click handler for links to /checkout that should open the drawer instead.
+ * Phones and modified clicks (new tab, etc.) keep the normal link behaviour.
+ */
+export function openDrawerInstead(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!window.matchMedia(DRAWER_QUERY).matches) return;
+    event.preventDefault();
+    openBagDrawer();
+}

@@ -13,8 +13,8 @@ interface MobileMenuProps {
     bagCount: number;
 }
 
-// Full-screen menu from the "Mobile – Menu" frame. Transitions come in the
-// interactivity phase; this version is complete and accessible without them.
+// Full-screen menu from the "Mobile – Menu" frame. Opens with a short fade
+// (.mobile-menu in globals.css) and closes instantly.
 export default function MobileMenu({ open, onClose, pathname, bagCount }: MobileMenuProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
@@ -72,7 +72,7 @@ export default function MobileMenu({ open, onClose, pathname, bagCount }: Mobile
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-0 z-50 overflow-y-auto bg-canvas md:hidden"
+            className="mobile-menu fixed inset-0 z-50 overflow-y-auto bg-canvas md:hidden"
         >
             <Container className="flex min-h-full flex-col pt-6 pb-10">
                 <div className="flex h-8 items-center justify-between">
