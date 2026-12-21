@@ -6,7 +6,6 @@ type Mark = { label: string; dot: "filled" | "hollow"; tone: "ink" | "muted"; st
 
 const workMarks: Record<WorkStatus, Mark> = {
     available: { label: "Available", dot: "filled", tone: "ink" },
-    reserved: { label: "Reserved", dot: "hollow", tone: "muted" },
     sold: { label: "Sold", dot: "filled", tone: "muted" },
 };
 

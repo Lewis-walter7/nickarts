@@ -1,6 +1,6 @@
 import { Schema, model, models } from 'mongoose';
 
-export const WORK_STATUSES = ['available', 'reserved', 'sold'] as const;
+export const WORK_STATUSES = ['available', 'sold'] as const;
 export type WorkStatus = (typeof WORK_STATUSES)[number];
 
 const GalleryWorkSchema = new Schema({
@@ -49,7 +49,8 @@ const GalleryWorkSchema = new Schema({
         required: false,
         min: [1, 'Height must be at least 1 cm'],
     },
-    // Source of truth for availability. "reserved" holds a piece while an order is open.
+    // Source of truth for availability. A piece stays available while orders for it are
+    // open; confirming an order marks it sold, which takes it off the Works page.
     status: {
         type: String,
         enum: WORK_STATUSES,

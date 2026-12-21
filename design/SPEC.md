@@ -80,6 +80,7 @@ Note: the first "I want this" on the desktop Works frame is drawn in the hover s
 - Button 16px below the caption: `I want this`, outline, full card width (368).
 - Wide piece row: starts 96px after the row above ends. Image 1152 × 440. Caption below on the left; button on the right (width 368, aligned to the right edge).
 - Footer after the last section (about 90px gap).
+- Only pieces for sale are listed: a painting leaves the Works page when Nick confirms an order for it (its own page stays up, showing Sold). There is no Reserved state.
 - Feed rule: group standard pieces in rows of 3; a wide piece (width ÷ height ≥ 2) ends the row and gets a full-width row.
 
 ### Artwork (`/gallery/[id]`)
@@ -152,7 +153,6 @@ Signature + "Studio admin" on the left; nav on the right: `Works · Orders (n) �
 | Thing | State | Mark |
 |---|---|---|
 | Work | Available | filled `ink` dot + `ink` label |
-| Work | Reserved | hollow `muted` dot + `muted` label |
 | Work | Sold | filled `muted` dot; whole row at 60% opacity; "Mark sold" becomes "Relist" |
 | Order | Pending | hollow `ink` dot |
 | Order | Confirmed | filled `ink` dot |
@@ -162,7 +162,7 @@ Signature + "Studio admin" on the left; nav on the right: `Works · Orders (n) �
 Form left-aligned and vertically centred on the left half (signature top-left, "Studio admin" heading, Email address + Password fields, solid "Sign in"). A painting fills the right half. Small note under the form: "Only Nick can sign in here."
 
 ### Works (`/admin`)
-- "Works" heading + count line (`4 pieces · 2 available · 1 reserved · 1 sold`) + solid "Add work".
+- "Works" heading + count line (`4 pieces · 3 available · 1 sold`) + solid "Add work".
 - List with **fixed-width columns** so rows line up: Work (thumbnail 64 × 80 + title + `year · medium · size`), Price, Status, Actions (Edit, Mark sold / Relist).
 
 ### Add / edit work

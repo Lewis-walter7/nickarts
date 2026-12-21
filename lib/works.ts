@@ -29,7 +29,7 @@ export interface WorkRecord {
     medium?: string | null;
     widthCm?: number | null;
     heightCm?: number | null;
-    status?: WorkStatus | null;
+    status?: string | null; // may be "reserved" on records saved before it was removed
     isSold?: boolean;
 }
 
@@ -45,19 +45,25 @@ export function toWork(record: WorkRecord): Work {
         medium: record.medium ?? null,
         widthCm: record.widthCm ?? null,
         heightCm: record.heightCm ?? null,
-        // Records saved before `status` existed only have isSold.
-        status: record.status ?? (record.isSold ? 'sold' : 'available'),
+        // Records saved before `status` existed only have isSold; "reserved" no longer exists.
+        status: record.status === 'sold' || (!record.status && record.isSold) ? 'sold' : 'available',
     };
 }
 
 /**
- * All works, newest first. Works without an image are left out of the public site.
+ * All works, newest first, sold ones included (the admin and old links need them).
+ * Works without an image are left out. The Works page and sitemap use getWorksForSale.
  * Cached per request so a page and its metadata share one database read.
  */
 export const getWorks = cache(async (): Promise<Work[]> => {
     await dbConnect();
     const records = await GalleryWork.find({}).sort({ createdAt: -1 }).lean<WorkRecord[]>();
     return records.map(toWork).filter((work) => work.images.length > 0);
+});
+
+/** Works still for sale, newest first: a painting leaves the Works page once it sells. */
+export const getWorksForSale = cache(async (): Promise<Work[]> => {
+    return (await getWorks()).filter((work) => work.status === 'available');
 });
 
 /**

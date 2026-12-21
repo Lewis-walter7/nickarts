@@ -14,7 +14,7 @@ import type { OrderStatus } from "@/models/Order";
 
 // Orders table (from 1024px) and stacked rows (below). A row opens to show the pieces,
 // the buyer's contact and what happens next. Complete and Cancel ask once, inline,
-// inside the opened row, because both change what the site shows.
+// inside the opened row, as does Confirm, because they change what the site shows.
 
 type Move = { to: OrderStatus; label: string; primary?: boolean };
 
@@ -32,25 +32,22 @@ const moves: Record<OrderStatus, Move[]> = {
 };
 
 const needsConfirm: Partial<Record<OrderStatus, { question: string; yes: string; no: string }>> = {
-    completed: { question: "Paid and handed over? The pieces will show as sold.", yes: "Mark complete", no: "Not yet" },
-    cancelled: { question: "Cancel this order? Its pieces go back on the site.", yes: "Cancel order", no: "Keep order" },
+    confirmed: { question: "Confirm this order? Its pieces are marked sold and come off the site.", yes: "Confirm order", no: "Not yet" },
+    completed: { question: "Paid and handed over?", yes: "Mark complete", no: "Not yet" },
+    cancelled: { question: "Cancel this order? If it was confirmed, its pieces go back on the site.", yes: "Cancel order", no: "Keep order" },
 };
-
-function pieceWord(count: number) {
-    return count === 1 ? "The piece is" : count === 2 ? "Both pieces are" : `All ${count} pieces are`;
-}
 
 function nextStep(order: AdminOrder) {
     const count = order.items.length;
     switch (order.status) {
         case "pending":
-            return `${pieceWord(count)} reserved. Confirm once payment is agreed. Cancelling puts ${count === 1 ? "it" : "them"} back on the site.`;
+            return `The ${count === 1 ? "piece is" : "pieces are"} still on the site. Confirm once payment is agreed: that marks ${count === 1 ? "it" : "them"} sold and takes ${count === 1 ? "it" : "them"} off.`;
         case "confirmed":
-            return `Mark it complete once it's paid and handed over; the ${count === 1 ? "piece then shows" : "pieces then show"} as sold. Cancelling puts ${count === 1 ? "it" : "them"} back on the site.`;
+            return `Sold and off the site. Mark it complete once it's paid and handed over. Cancelling puts ${count === 1 ? "it" : "them"} back on the site.`;
         case "completed":
-            return `Paid and handed over. The ${count === 1 ? "piece shows" : "pieces show"} as sold on the site.`;
+            return "Paid and handed over.";
         case "cancelled":
-            return `Cancelled. The ${count === 1 ? "piece went" : "pieces went"} back on the site.`;
+            return "Cancelled. If it had been confirmed, its pieces went back on the site.";
     }
 }
 
@@ -62,9 +59,9 @@ function whatsappLink(order: AdminOrder) {
 
 const doneMessage: Record<OrderStatus, (order: AdminOrder) => string> = {
     pending: (order) => `${order.number} is pending.`,
-    confirmed: (order) => `${order.number} confirmed.`,
-    completed: (order) => `${order.number} complete. The pieces show as sold.`,
-    cancelled: (order) => `${order.number} cancelled. The pieces are back on the site.`,
+    confirmed: (order) => `${order.number} confirmed. The pieces are off the site.`,
+    completed: (order) => `${order.number} complete.`,
+    cancelled: (order) => `${order.number} cancelled.`,
 };
 
 /** "Delivery to Kilimani", but "Studio pickup" stays as the buyer wrote it. */

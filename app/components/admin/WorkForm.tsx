@@ -22,7 +22,6 @@ const MEDIUM_MAX = 80;
 
 const statusOptions: { value: WorkStatus; label: string }[] = [
     { value: "available", label: "Available" },
-    { value: "reserved", label: "Reserved" },
     { value: "sold", label: "Sold" },
 ];
 
@@ -375,11 +374,11 @@ function Preview({ form }: { form: FormState }) {
                 <p className={`text-card ${form.title ? "text-ink" : "text-muted"}`}>{form.title || "Title"}</p>
                 {meta && <p className="text-meta text-muted tabular-nums">{meta}</p>}
             </div>
-            {/* Mirrors ArtworkAction: a quiet label once the piece is reserved or sold. */}
+            {/* Mirrors ArtworkAction: a quiet label once the piece is sold. */}
             {form.status === "available" ? (
                 <span className="flex justify-center rounded-ui border border-hairline px-6 py-2.5 text-meta font-medium text-ink">I want this</span>
             ) : (
-                <span className="py-2.5 text-meta text-muted">{form.status === "sold" ? "Sold" : "Reserved"}</span>
+                <span className="py-2.5 text-meta text-muted">Sold</span>
             )}
         </aside>
     );

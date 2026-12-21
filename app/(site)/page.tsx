@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Container from "../components/site/Container";
 import WorksFeed from "../components/site/WorksFeed";
-import { getWorks } from "@/lib/works";
+import { getWorksForSale } from "@/lib/works";
 
 // Always read fresh from the database (same as the old home page). Admin edits show up immediately.
 export const dynamic = "force-dynamic";
@@ -9,14 +9,14 @@ export const dynamic = "force-dynamic";
 // Shared links show the newest painting. If the database is down, the page's error
 // boundary handles it, so metadata falls back to the defaults instead of failing too.
 export async function generateMetadata(): Promise<Metadata> {
-    const newest = await getWorks().then((works) => works[0], () => undefined);
+    const newest = await getWorksForSale().then((works) => works[0], () => undefined);
     if (!newest) return {};
     const images = [{ url: newest.images[0], alt: newest.title }];
     return { openGraph: { images }, twitter: { images: [newest.images[0]] } };
 }
 
 export default async function WorksPage() {
-    const works = await getWorks();
+    const works = await getWorksForSale();
 
     return (
         <Container>

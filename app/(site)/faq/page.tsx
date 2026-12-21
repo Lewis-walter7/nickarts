@@ -28,10 +28,6 @@ const questions: { q: string; a: React.ReactNode }[] = [
         q: "Can I see a painting in person?",
         a: "Yes, studio visits are by appointment. Message me to set one up.",
     },
-    {
-        q: "What does Reserved mean?",
-        a: "Someone has ordered that painting and we're arranging payment. If the sale doesn't go through it becomes available again.",
-    },
 ];
 
 export default function FaqPage() {

@@ -21,8 +21,8 @@ export default async function AdminOrdersPage() {
             <PageHeading title="Orders" summary={summary} />
             {orders.length === 0 ? (
                 <p className="max-w-story border-t border-hairline pt-6 text-story text-muted">
-                    No orders yet. When someone checks out, the order shows up here and in your email, and the pieces are
-                    reserved for them.
+                    No orders yet. When someone checks out, the order shows up here and in your email. The pieces stay on
+                    the site until you confirm.
                 </p>
             ) : (
                 <OrdersList orders={orders} />

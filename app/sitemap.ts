@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getWorks } from '@/lib/works';
+import { getWorksForSale } from '@/lib/works';
 import { site } from '@/lib/site';
 
 const baseUrl = site.url;
@@ -18,10 +18,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: route === '' ? 1 : 0.8,
     }));
 
-    // One entry per painting. If the database is unreachable, still serve the core pages.
+    // One entry per painting still for sale. If the database is unreachable, still serve the core pages.
     let artworks: MetadataRoute.Sitemap = [];
     try {
-        const works = await getWorks();
+        const works = await getWorksForSale();
         artworks = works.map((work) => ({
             url: `${baseUrl}/gallery/${work.id}`,
             changeFrequency: 'monthly',

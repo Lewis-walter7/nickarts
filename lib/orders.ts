@@ -1,4 +1,4 @@
-// Server-only: orders, reservations and order emails.
+// Server-only: orders, selling the paintings in them, and order emails.
 import { randomBytes } from 'crypto';
 import { isValidObjectId } from 'mongoose';
 import dbConnect from '@/lib/db';
@@ -64,7 +64,7 @@ export type PlaceOrderResult =
     | { ok: true; token: string; number: string }
     | { ok: false; unavailable: string[] };
 
-interface ReservedWork {
+interface OrderedWork {
     _id: { toString(): string };
     title: string;
     price?: number | null;
@@ -72,17 +72,32 @@ interface ReservedWork {
     imageUrl?: string;
 }
 
-// A work can be reserved if it is available (or predates `status` and isn't sold)
-// and has a price. Each update is a single atomic findOneAndUpdate, so two buyers
-// can never both reserve the same painting.
-const RESERVABLE = {
-    price: { $gt: 0 },
-    $or: [{ status: 'available' }, { status: null, isSold: { $ne: true } }],
+// Still for sale: available, or saved before `status` existed and not sold. "reserved"
+// is gone, but records saved while it existed count as available.
+const FOR_SALE = {
+    $or: [{ status: { $in: ['available', 'reserved'] } }, { status: null, isSold: { $ne: true } }],
 };
 
-async function releaseWorks(ids: string[]) {
+// Placing an order doesn't hold the painting: it stays on the site until Nick confirms
+// an order for it. Each piece is sold with one atomic findOneAndUpdate, so two orders
+// can never both get the same painting; the second confirm fails instead.
+async function sellWorks(ids: string[]): Promise<{ ok: true } | { ok: false; titles: string[] }> {
+    const sold: string[] = [];
+    const missing: string[] = [];
+    for (const id of ids) {
+        const work = await GalleryWork.findOneAndUpdate({ _id: id, ...FOR_SALE }, { $set: { status: 'sold', isSold: true } });
+        if (work) sold.push(id);
+        else missing.push(id);
+    }
+    if (missing.length === 0) return { ok: true };
+    await relistWorks(sold);
+    const gone = await GalleryWork.find({ _id: { $in: missing } }, { title: 1 }).lean<{ title: string }[]>();
+    return { ok: false, titles: gone.map((work) => work.title) };
+}
+
+async function relistWorks(ids: string[]) {
     if (ids.length === 0) return;
-    await GalleryWork.updateMany({ _id: { $in: ids }, status: 'reserved' }, { $set: { status: 'available', isSold: false } });
+    await GalleryWork.updateMany({ _id: { $in: ids }, status: 'sold' }, { $set: { status: 'available', isSold: false } });
 }
 
 async function nextOrderNumber(): Promise<string> {
@@ -97,45 +112,27 @@ async function nextOrderNumber(): Promise<string> {
 export async function placeOrder(input: OrderInput): Promise<PlaceOrderResult> {
     await dbConnect();
 
-    const reserved: ReservedWork[] = [];
-    const unavailable: string[] = [];
-    for (const id of input.workIds) {
-        const work = await GalleryWork.findOneAndUpdate(
-            { _id: id, ...RESERVABLE },
-            { $set: { status: 'reserved', isSold: false } },
-            { new: true }
-        ).lean<ReservedWork>();
-        if (work) reserved.push(work);
-        else unavailable.push(id);
-    }
+    const works = await GalleryWork.find({ _id: { $in: input.workIds }, price: { $gt: 0 }, ...FOR_SALE }).lean<OrderedWork[]>();
+    const found = new Set(works.map((work) => work._id.toString()));
+    const unavailable = input.workIds.filter((id) => !found.has(id));
+    if (unavailable.length > 0) return { ok: false, unavailable };
 
-    const reservedIds = reserved.map((work) => work._id.toString());
-    if (unavailable.length > 0) {
-        await releaseWorks(reservedIds);
-        return { ok: false, unavailable };
-    }
+    // Keep the bag's order rather than the database's.
+    const byId = new Map(works.map((work) => [work._id.toString(), work]));
+    const items = input.workIds.map((id) => {
+        const work = byId.get(id)!;
+        return { work: work._id, title: work.title, price: work.price!, image: work.images?.[0] ?? work.imageUrl };
+    });
+    const order = await Order.create({
+        token: randomBytes(24).toString('base64url'),
+        number: await nextOrderNumber(),
+        items,
+        customer: { name: input.name, phone: input.phone, email: input.email, area: input.area },
+        total: items.reduce((sum, item) => sum + item.price, 0),
+    });
 
-    try {
-        const items = reserved.map((work) => ({
-            work: work._id,
-            title: work.title,
-            price: work.price!,
-            image: work.images?.[0] ?? work.imageUrl,
-        }));
-        const order = await Order.create({
-            token: randomBytes(24).toString('base64url'),
-            number: await nextOrderNumber(),
-            items,
-            customer: { name: input.name, phone: input.phone, email: input.email, area: input.area },
-            total: items.reduce((sum, item) => sum + item.price, 0),
-        });
-
-        await sendOrderEmails(order.toObject());
-        return { ok: true, token: order.token, number: order.number };
-    } catch (error) {
-        await releaseWorks(reservedIds);
-        throw error;
-    }
+    await sendOrderEmails(order.toObject());
+    return { ok: true, token: order.token, number: order.number };
 }
 
 // ---------- Emails ----------
@@ -149,7 +146,7 @@ interface OrderForEmail {
 }
 
 // Plain-text emails: nothing the buyer typed is ever rendered as HTML.
-// Failures are logged, never thrown: the order and reservation already exist.
+// Failures are logged, never thrown: the order already exists.
 async function sendOrderEmails(order: OrderForEmail) {
     const from = process.env.CONTACT_FROM_EMAIL;
     const nickInbox = process.env.ORDERS_EMAIL ?? process.env.CONTACT_EMAIL;
@@ -182,7 +179,7 @@ async function sendOrderEmails(order: OrderForEmail) {
                     `Message them on WhatsApp: ${whatsappBuyer}`,
                     `Manage orders: ${site.url}/admin/orders`,
                     '',
-                    'The paintings are reserved until you complete or cancel the order.',
+                    'The paintings stay on the site until you confirm the order. Confirming marks them sold and takes them off.',
                 ].join('\n'),
             })
         );
@@ -202,7 +199,7 @@ async function sendOrderEmails(order: OrderForEmail) {
                 text: [
                     `Hi ${firstName},`,
                     '',
-                    `Thank you for your order. Your paintings are set aside for you, and I'll message you on WhatsApp to arrange payment and delivery or a studio pickup.`,
+                    `Thank you for your order. I'll message you on WhatsApp to arrange payment and delivery or a studio pickup. Every piece is one of one, so if someone got there first I'll let you know.`,
                     '',
                     lines,
                     `Total due: ${formatKsh(order.total)}`,
@@ -257,8 +254,8 @@ export async function getOrderByToken(token: string): Promise<PublicOrder | null
     };
 }
 
-// Allowed moves. Completed and cancelled are final: once pieces are released or sold,
-// reopening the order could double-sell them.
+// Allowed moves. Completed and cancelled are final: reopening an order could sell a
+// painting twice.
 const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
     pending: ['confirmed', 'completed', 'cancelled'],
     confirmed: ['completed', 'cancelled'],
@@ -266,23 +263,33 @@ const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
     cancelled: [],
 };
 
+// What each move does to the paintings: leaving "pending" for confirmed or completed
+// sells them (off the site); cancelling a confirmed order puts them back on sale.
 export async function setOrderStatus(id: string, status: OrderStatus) {
     if (!isValidObjectId(id)) return { ok: false as const, error: 'Order not found.' };
     await dbConnect();
 
     const from = (Object.keys(TRANSITIONS) as OrderStatus[]).filter((s) => TRANSITIONS[s].includes(status));
-    const order = await Order.findOneAndUpdate(
+    // Returns the order as it was, so we know which move this was.
+    const before = await Order.findOneAndUpdate(
         { _id: id, status: { $in: from } },
-        { $set: { status } },
-        { new: true }
-    ).lean<{ items: { work: { toString(): string } }[] }>();
-    if (!order) return { ok: false as const, error: "That order can't be changed to this status." };
+        { $set: { status } }
+    ).lean<{ status: OrderStatus; items: { work: { toString(): string } }[] }>();
+    if (!before) return { ok: false as const, error: "That order can't be changed to this status." };
 
-    const workIds = order.items.map((item) => item.work.toString());
-    if (status === 'cancelled') {
-        await releaseWorks(workIds);
-    } else if (status === 'completed') {
-        await GalleryWork.updateMany({ _id: { $in: workIds } }, { $set: { status: 'sold', isSold: true } });
+    const workIds = before.items.map((item) => item.work.toString());
+    if (before.status === 'pending' && status !== 'cancelled') {
+        const sold = await sellWorks(workIds);
+        if (!sold.ok) {
+            await Order.updateOne({ _id: id, status }, { $set: { status: 'pending' } });
+            const names = sold.titles.length > 0 ? sold.titles.join(', ') : 'A piece in this order';
+            return {
+                ok: false as const,
+                error: `${names} ${sold.titles.length === 1 || sold.titles.length === 0 ? 'has' : 'have'} already sold. Cancel this order and let the buyer know.`,
+            };
+        }
+    } else if (before.status === 'confirmed' && status === 'cancelled') {
+        await relistWorks(workIds);
     }
     return { ok: true as const };
 }

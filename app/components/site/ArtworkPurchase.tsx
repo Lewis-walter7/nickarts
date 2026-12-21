@@ -54,10 +54,6 @@ export default function ArtworkPurchase({
         );
     }
 
-    if (status === "reserved") {
-        return <p className="text-meta text-muted">Reserved</p>;
-    }
-
     return (
         <div className="flex flex-col items-start gap-4">
             <p className="text-meta text-muted">Sold</p>

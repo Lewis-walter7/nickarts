@@ -13,7 +13,7 @@ export interface BagWork {
     widthCm: number | null;
     heightCm: number | null;
     image: string | null;
-    /** False when the piece is reserved, sold, unpriced or gone. */
+    /** False when the piece is sold, unpriced or gone. */
     buyable: boolean;
     /** The work was deleted. */
     missing?: boolean;

@@ -40,7 +40,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
                 }
               : {
                     heading: "Thank you",
-                    message: `Your ${plural ? "paintings are" : "painting is"} set aside for you. I'll message you on WhatsApp within a day to arrange payment and delivery, or a studio pickup.`,
+                    message: `I'll message you on WhatsApp within a day to arrange payment and delivery, or a studio pickup. Every piece is one of one, so if someone got there first I'll let you know.`,
                     totalLabel: "Total due",
                 };
 

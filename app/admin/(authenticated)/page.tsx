@@ -21,7 +21,6 @@ export default async function AdminWorksPage() {
     const summaryParts = [
         plural(works.length, "piece"),
         `${available} available`,
-        count("reserved") > 0 && `${count("reserved")} reserved`,
         count("sold") > 0 && `${count("sold")} sold`,
     ].filter(Boolean);
 

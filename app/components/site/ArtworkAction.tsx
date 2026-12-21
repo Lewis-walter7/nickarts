@@ -8,7 +8,7 @@ import type { WorkStatus } from "@/models/GalleryWork";
 // Works page action. Available: "I want this" adds the piece to the bag, then the
 // button becomes "In your bag", which opens checkout. A piece without a price can't
 // be bought online, so its button opens the artwork page (WhatsApp enquiry there).
-// Reserved or sold: a quiet label.
+// Sold (only seen if a page renders a sold piece): a quiet label.
 export default function ArtworkAction({
     id,
     status,
@@ -31,9 +31,7 @@ export default function ArtworkAction({
 
     if (status !== "available") {
         return (
-            <span className={`py-2.5 text-meta text-muted ${className ?? ""}`}>
-                {status === "sold" ? "Sold" : "Reserved"}
-            </span>
+            <span className={`py-2.5 text-meta text-muted ${className ?? ""}`}>Sold</span>
         );
     }
 

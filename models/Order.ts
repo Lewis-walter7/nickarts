@@ -29,8 +29,8 @@ const OrderSchema = new Schema(
             area: { type: String, required: true, maxlength: 120 },
         },
         total: { type: Number, required: true, min: 0 },
-        // pending: placed, pieces reserved · confirmed: Nick has been in touch
-        // completed: paid and handed over, pieces sold · cancelled: pieces released
+        // pending: placed, pieces still on the site · confirmed: pieces sold and off the site
+        // completed: paid and handed over · cancelled: if it was confirmed, pieces back on sale
         status: { type: String, enum: ORDER_STATUSES, default: 'pending' },
     },
     { timestamps: true }
